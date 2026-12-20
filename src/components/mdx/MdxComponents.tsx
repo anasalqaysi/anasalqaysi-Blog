@@ -8,6 +8,7 @@ import {
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import { CodeBlock } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
+import { LanguagesMindMap } from "./LanguagesMindMap";
 
 function extractText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
@@ -205,4 +206,5 @@ export const mdxComponents = {
   StepList,
   Step,
   ResourceLink,
+  LanguagesMindMap,
 };
