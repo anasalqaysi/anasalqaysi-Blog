@@ -1,0 +1,92 @@
+---
+title: "خارطة طريق تطوير الويب الحديث"
+description: "خارطة ذهنية سريعة توضّح المسار العملي من الأساسيات حتى بناء تطبيقات كاملة ونشرها."
+keyword: "roadmap"
+type: "mindmap"
+layout: "wide"
+customCss: "web-mindmap.css"
+category: "تطوير الويب"
+date: "2026-12-20"
+relatedArticle: "nextjs-mdx-architecture"
+---
+
+هذه الخارطة الذهنية مبنية بملف CSS مستقل (`public/custom-css/web-mindmap.css`) ومربوطة مباشرة من بيانات الصفحة، وتعمل بسلاسة في الوضع الداكن والفاتح وعلى الجوال:
+
+<div className="mindmap-canvas">
+  <div className="mindmap-root">
+    <div className="mindmap-center">مسار مطوّر الويب الحديث</div>
+    <div className="mindmap-connector-v" />
+
+    <div className="mindmap-branches">
+      <div className="mindmap-branch">
+        <p className="mindmap-branch-title">1. الأساسيات</p>
+        <ul className="mindmap-nodes">
+          <li className="mindmap-node">
+            <strong>HTML الدلالي</strong>
+            <span className="mindmap-tag">Semantic</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>CSS و Flex / Grid</strong>
+            <span className="mindmap-tag">Layout</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>JavaScript و TypeScript</strong>
+            <span className="mindmap-tag">ES2024</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>Git و GitHub</strong>
+            <span className="mindmap-tag">VCS</span>
+          </li>
+        </ul>
+      </div>
+
+      <div className="mindmap-branch">
+        <p className="mindmap-branch-title">2. بناء التطبيقات</p>
+        <ul className="mindmap-nodes">
+          <li className="mindmap-node">
+            <strong>React و Next.js</strong>
+            <span className="mindmap-tag">App Router</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>Tailwind CSS</strong>
+            <span className="mindmap-tag">Styling</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>APIs و Server Actions</strong>
+            <span className="mindmap-tag">Data</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>قواعد البيانات</strong>
+            <span className="mindmap-tag">Postgres</span>
+          </li>
+        </ul>
+      </div>
+
+      <div className="mindmap-branch">
+        <p className="mindmap-branch-title">3. النشر والإنتاج</p>
+        <ul className="mindmap-nodes">
+          <li className="mindmap-node">
+            <strong>الأداء و Core Web Vitals</strong>
+            <span className="mindmap-tag">Speed</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>الأمان والمصادقة</strong>
+            <span className="mindmap-tag">Auth</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>Docker و CI/CD</strong>
+            <span className="mindmap-tag">DevOps</span>
+          </li>
+          <li className="mindmap-node">
+            <strong>الاستضافة والنطاق</strong>
+            <span className="mindmap-tag">Deploy</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<Callout type="tip" title="كيف تضيف خارطة ذهنية خاصة بك؟">
+ضع ملف الـ CSS المستقل داخل `public/custom-css/` ثم أضف `layout: "wide"` و `customCss: "اسم-الملف.css"` في أعلى ملف الـ MDX.
+</Callout>

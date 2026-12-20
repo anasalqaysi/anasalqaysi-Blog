@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env*.local
+data/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Local raw brand source folders (optimized assets live in public/brand/)
+الهوية-والشعار/
+الهوية والشعار/

@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark-first tokens derived directly from brand assets */
+  --bg: #080d16;
+  --surface: #0d1524;
+  --surface-2: #121d31;
+  --surface-hover: #16243d;
+  --border: #1b2a44;
+  --border-strong: #263b60;
+
+  --text-primary: #e4ecf7;
+  --text-secondary: #9fb2cc;
+  --text-muted: #6e83a1;
+
+  --brand: #244c8a;
+  --brand-hover: #2e5ea8;
+  --brand-ink: #e4ecf7;
+  --accent: #6ea0eb;
+  --accent-soft: rgba(36, 76, 138, 0.22);
+
+  --code-bg: #050910;
+  --code-border: #192740;
+
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+html.light {
+  /* Light tokens derived directly from logo-light.svg */
+  --bg: #ffffff;
+  --surface: #f7f9fc;
+  --surface-2: #edf2f8;
+  --surface-hover: #e3ebf5;
+  --border: #dce5f0;
+  --border-strong: #c2d1e6;
+
+  --text-primary: #13294b;
+  --text-secondary: #3b5273;
+  --text-muted: #637a99;
+
+  --brand: #13294b;
+  --brand-hover: #1d3c6d;
+  --brand-ink: #ffffff;
+  --accent: #244c8a;
+  --accent-soft: rgba(19, 41, 75, 0.08);
+
+  --code-bg: #0b1220;
+  --code-border: #1b2a44;
+
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-arabic), system-ui, -apple-system, sans-serif;
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+code,
+pre,
+kbd,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+::selection {
+  background-color: var(--brand);
+  color: #ffffff;
+}
+
+/* Focus ring for accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Subtle circuit grid background matching x-banner-1500x500.png */
+.brand-hero-bg {
+  background-image:
+    radial-gradient(
+      650px circle at 15% 0%,
+      rgba(36, 76, 138, 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      500px circle at 85% 100%,
+      rgba(36, 76, 138, 0.08),
+      transparent 70%
+    );
+}
+
+html.light .brand-hero-bg {
+  background-image:
+    radial-gradient(
+      650px circle at 15% 0%,
+      rgba(19, 41, 75, 0.05),
+      transparent 70%
+    ),
+    radial-gradient(
+      500px circle at 85% 100%,
+      rgba(36, 76, 138, 0.04),
+      transparent 70%
+    );
+}
+
+/* Editorial Arabic MDX Prose */
+.prose-tech {
+  color: var(--text-primary);
+  font-size: 1.0625rem;
+  line-height: 1.92;
+}
+
+.prose-tech > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-tech h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.45;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 5.5rem;
+  color: var(--text-primary);
+}
+
+.prose-tech h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 1.9rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
+  color: var(--text-primary);
+}
+
+.prose-tech p {
+  color: var(--text-secondary);
+}
+
+.prose-tech strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.prose-tech a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border-strong);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose-tech a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose-tech ul,
+.prose-tech ol {
+  padding-inline-start: 1.4rem;
+  color: var(--text-secondary);
+}
+
+.prose-tech ul {
+  list-style-type: disc;
+}
+
+.prose-tech ol {
+  list-style-type: decimal;
+}
+
+.prose-tech li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-tech blockquote {
+  border-inline-start: 3px solid var(--brand);
+  background-color: var(--surface);
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.375rem;
+  color: var(--text-secondary);
+}
+
+.prose-tech hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+.prose-tech table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  overflow-x: auto;
+  display: block;
+}
+
+.prose-tech th,
+.prose-tech td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+}
+
+.prose-tech th {
+  color: var(--text-primary);
+  font-weight: 600;
+  background-color: var(--surface);
+}
+
+.prose-tech :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.12rem 0.42rem;
+  border-radius: 0.3rem;
+  font-size: 0.875em;
+}
