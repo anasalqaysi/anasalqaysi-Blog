@@ -105,18 +105,18 @@ export function CopyBox({
 
   return (
     <div className="my-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-          <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-          <span>{label}</span>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+          <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span className="truncate">{label}</span>
         </div>
         <CopyButton text={resolvedText} />
       </div>
       <div
         dir={dir}
-        className={`overflow-x-auto bg-[var(--code-bg)] px-4 py-4 text-sm text-[#e4ecf7] ${
+        className={`overflow-x-auto bg-[var(--code-bg)] px-3.5 py-3.5 text-[13px] text-[#e4ecf7] sm:px-4 sm:py-4 sm:text-sm ${
           isRtl
-            ? "text-right leading-8"
+            ? "text-right leading-7 sm:leading-8"
             : "text-left font-mono leading-6"
         }`}
       >
@@ -131,7 +131,7 @@ export function CopyBox({
         </pre>
       </div>
       {note ? (
-        <div className="border-t border-[var(--border)] px-4 py-2 text-xs text-[var(--text-muted)]">
+        <div className="border-t border-[var(--border)] px-3.5 py-2 text-xs leading-6 text-[var(--text-muted)] sm:px-4">
           {note}
         </div>
       ) : null}
@@ -151,16 +151,16 @@ interface StepProps {
 
 export function Step({ number, title, children }: StepProps) {
   return (
-    <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-      <div className="mb-2 flex items-center gap-3">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--brand)] font-mono text-xs font-bold text-[var(--brand-ink)]">
+    <div className="relative rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-5">
+      <div className="mb-2.5 flex items-start gap-2.5 sm:items-center sm:gap-3">
+        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--brand)] font-mono text-xs font-bold text-[var(--brand-ink)] sm:mt-0 sm:h-7 sm:w-7">
           {number}
         </span>
-        <h3 className="!m-0 text-base font-semibold text-[var(--text-primary)]">
+        <h3 className="!m-0 text-sm font-semibold leading-snug text-[var(--text-primary)] sm:text-base">
           {title}
         </h3>
       </div>
-      <div className="ps-10 text-sm leading-7 text-[var(--text-secondary)] [&>p]:mt-2">
+      <div className="text-sm leading-7 text-[var(--text-secondary)] sm:ps-10 [&>p]:mt-2">
         {children}
       </div>
     </div>

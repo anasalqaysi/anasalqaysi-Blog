@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Brain,
   CheckCircle2,
@@ -314,7 +314,7 @@ const GOALS: { id: GoalId; label: string; icon: typeof Globe }[] = [
   { id: "ai", label: "ذكاء اصطناعي وبيانات", icon: Brain },
   { id: "systems", label: "خوادم وأنظمة وبيانات", icon: Cpu },
   { id: "games", label: "تطوير ألعاب", icon: Gamepad2 },
-  { id: "unsure", label: "ما أعرف — أبغى أسهل بداية", icon: Compass },
+  { id: "unsure", label: "ما أعرف — أسهل بداية", icon: Compass },
 ];
 
 function LevelBars({ score, label }: { score: 1 | 2 | 3; label: string }) {
@@ -337,9 +337,82 @@ function LevelBars({ score, label }: { score: 1 | 2 | 3; label: string }) {
   );
 }
 
+function LanguageDetailsBody({ lang }: { lang: LanguageNode }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="space-y-3.5">
+        <div>
+          <h4 className="mb-1 text-xs font-bold text-[var(--accent)]">
+            لماذا وُجدت هذه اللغة أصلاً؟
+          </h4>
+          <p className="text-xs leading-6 text-[var(--text-secondary)] sm:text-sm sm:leading-7">
+            {lang.whyExists}
+          </p>
+        </div>
+
+        <div>
+          <h4 className="mb-1 text-xs font-bold text-[var(--accent)]">
+            أين تُستخدم في الواقع؟
+          </h4>
+          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+            {lang.realWorld.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <CheckCircle2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="mb-1.5 text-xs font-bold text-[var(--accent)]">
+            أهم الأطر والأدوات حولها
+          </h4>
+          <div className="flex flex-wrap gap-1.5">
+            {lang.ecosystem.map((item) => (
+              <span
+                key={item}
+                dir="ltr"
+                className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)] sm:px-2.5 sm:py-1 sm:text-xs"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2.5">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <p className="mb-1 text-xs font-bold text-[var(--success)]">
+            متى تختارها؟
+          </p>
+          <p className="text-xs leading-6 text-[var(--text-secondary)] sm:text-sm sm:leading-7">
+            {lang.chooseWhen}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <p className="mb-1 text-xs font-bold text-[var(--warning)]">
+            متى تتجاوزها؟
+          </p>
+          <p className="text-xs leading-6 text-[var(--text-secondary)] sm:text-sm sm:leading-7">
+            {lang.skipWhen}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LanguagesMindMap() {
   const [selectedGoal, setSelectedGoal] = useState<GoalId>("web");
   const [selectedLangId, setSelectedLangId] = useState<string>("javascript");
+  const [mobileOpenTrack, setMobileOpenTrack] = useState<TrackId>("web");
+  const inspectorRef = useRef<HTMLElement | null>(null);
 
   const activeTrack =
     selectedGoal === "unsure"
@@ -352,6 +425,7 @@ export function LanguagesMindMap() {
   const handleSelectGoal = (goal: GoalId) => {
     setSelectedGoal(goal);
     if (goal !== "unsure") {
+      setMobileOpenTrack(goal);
       const track = TRACKS.find((t) => t.id === goal);
       if (track && track.languages.length > 0) {
         const preferred =
@@ -359,39 +433,44 @@ export function LanguagesMindMap() {
         setSelectedLangId(preferred.id);
       }
     } else {
+      setMobileOpenTrack("ai");
       setSelectedLangId("python");
     }
   };
 
-  const handleSelectLanguage = (lang: LanguageNode) => {
+  const handleSelectLanguage = (lang: LanguageNode, scrollToDesktopInspector = false) => {
     setSelectedLangId(lang.id);
     setSelectedGoal(lang.track);
+    setMobileOpenTrack(lang.track);
+    if (scrollToDesktopInspector && inspectorRef.current) {
+      inspectorRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   };
 
   const decision = activeTrack ?? UNSURE_DECISION;
 
   return (
-    <div className="not-prose my-6 space-y-10">
+    <div className="not-prose my-6 space-y-8 sm:space-y-10">
       {/* 1. Interactive Path Finder */}
       <section
         aria-label="أداة اختيار المسار"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold text-[var(--accent)]">
               الخطوة 1 — حدّد هدفك
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+            <h2 className="mt-1 text-base font-bold text-[var(--text-primary)] sm:text-xl">
               وش الشيء اللي تبغى تبنيه؟
             </h2>
           </div>
-          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs text-[var(--text-muted)]">
+          <span className="hidden rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs text-[var(--text-muted)] sm:inline-block">
             اضغط على هدفك لتحديث الخارطة
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
           {GOALS.map((goal) => {
             const Icon = goal.icon;
             const isSelected = selectedGoal === goal.id;
@@ -400,7 +479,7 @@ export function LanguagesMindMap() {
                 key={goal.id}
                 type="button"
                 onClick={() => handleSelectGoal(goal.id)}
-                className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-right text-xs font-semibold transition-all duration-150 sm:text-sm ${
+                className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-2.5 text-right text-xs font-semibold transition-all duration-150 sm:gap-2.5 sm:px-3.5 sm:py-3 sm:text-sm ${
                   isSelected
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] shadow-sm"
                     : "border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
@@ -419,15 +498,15 @@ export function LanguagesMindMap() {
         </div>
 
         {/* Decision Summary Card */}
-        <div className="mt-5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] p-4 sm:p-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="md:col-span-2 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-4 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] p-3.5 sm:mt-5 sm:p-5">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-4">
+            <div className="space-y-3 md:col-span-2">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--brand)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-ink)]">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>التوصية المباشرة</span>
                 </span>
-                <span className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                <span className="text-sm font-bold leading-snug text-[var(--text-primary)] sm:text-base">
                   {decision.recommendedStart}
                 </span>
               </div>
@@ -438,7 +517,7 @@ export function LanguagesMindMap() {
                     <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                     <span>الوقت لأول مشروع</span>
                   </p>
-                  <p className="font-medium text-[var(--text-primary)]">
+                  <p className="font-medium leading-relaxed text-[var(--text-primary)]">
                     {decision.timeToFirstProject}
                   </p>
                 </div>
@@ -448,7 +527,7 @@ export function LanguagesMindMap() {
                     <Wrench className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                     <span>أول مشروع تطبّقه</span>
                   </p>
-                  <p className="font-medium text-[var(--text-primary)]">
+                  <p className="font-medium leading-relaxed text-[var(--text-primary)]">
                     {decision.firstProject}
                   </p>
                 </div>
@@ -488,19 +567,19 @@ export function LanguagesMindMap() {
             <p className="text-xs font-semibold text-[var(--accent)]">
               الخطوة 2 — استكشف الخارطة الكاملة
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+            <h2 className="mt-1 text-base font-bold text-[var(--text-primary)] sm:text-xl">
               خارطة لغات البرمجة حسب المجال
             </h2>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            اضغط على أي لغة لعرض تفاصيلها الكاملة في الأسفل
+            اضغط على أي مجال أو لغة لعرض التفاصيل فوراً
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-4 sm:p-6">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-3.5 sm:p-6">
           {/* Root Node */}
           <div className="flex flex-col items-center">
-            <div className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-center text-[var(--brand-ink)] shadow-sm">
+            <div className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-[var(--brand)] bg-[var(--brand)] px-4 py-3 text-center text-[var(--brand-ink)] shadow-sm sm:w-auto sm:px-5">
               <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-sm font-bold sm:text-base">
@@ -513,7 +592,7 @@ export function LanguagesMindMap() {
             </div>
 
             {/* Vertical Stem */}
-            <div className="h-6 w-px bg-[var(--border-strong)]" aria-hidden="true" />
+            <div className="h-5 w-px bg-[var(--border-strong)] sm:h-6" aria-hidden="true" />
             {/* Horizontal Distribution Bar (Desktop) */}
             <div
               className="hidden h-px w-[82%] bg-[var(--border-strong)] lg:block"
@@ -521,21 +600,155 @@ export function LanguagesMindMap() {
             />
           </div>
 
-          {/* Branches Grid */}
-          <div className="mt-0 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5 lg:gap-3">
+          {/* MOBILE & TABLET: Clean Collapsible Tree Branches + Inline Language Details */}
+          <div className="space-y-2.5 lg:hidden">
+            {TRACKS.map((track) => {
+              const Icon = track.icon;
+              const isOpen = mobileOpenTrack === track.id;
+              const isTrackActive = selectedGoal === track.id;
+
+              return (
+                <div
+                  key={track.id}
+                  className={`overflow-hidden rounded-xl border transition-colors duration-150 ${
+                    isTrackActive || isOpen
+                      ? "border-[var(--accent)] bg-[var(--bg)]"
+                      : "border-[var(--border)] bg-[var(--bg)]/70"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpenTrack(track.id);
+                      setSelectedGoal(track.id);
+                      const hasCurrent = track.languages.some(
+                        (l) => l.id === selectedLangId
+                      );
+                      if (!hasCurrent && track.languages[0]) {
+                        const preferred =
+                          track.languages.find((l) => l.starterBadge) ??
+                          track.languages[0];
+                        setSelectedLangId(preferred.id);
+                      }
+                    }}
+                    className="flex w-full items-center justify-between gap-3 p-3.5 text-right"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                          isOpen
+                            ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                            : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                            {track.title}
+                          </h3>
+                          <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                            {track.languages.length}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                          {track.languages.map((l) => l.name).join(" · ")}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                        isOpen ? "rotate-180 text-[var(--accent)]" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isOpen ? (
+                    <div className="border-t border-[var(--border)] px-3.5 pb-4 pt-3">
+                      {/* Language Nodes inside branch */}
+                      <div className="relative space-y-2 border-s-2 border-[var(--border-strong)] ps-3">
+                        {track.languages.map((lang) => {
+                          const isLangSelected = selectedLangId === lang.id;
+                          return (
+                            <div key={lang.id} className="relative">
+                              <span
+                                className="absolute -start-3 top-5 h-0.5 w-3 bg-[var(--border-strong)]"
+                                aria-hidden="true"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSelectLanguage(lang)}
+                                className={`block w-full rounded-xl border p-3 text-right transition-all duration-150 ${
+                                  isLangSelected
+                                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                                    : "border-[var(--border)] bg-[var(--surface)]"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      dir="ltr"
+                                      className="font-mono text-sm font-bold text-[var(--text-primary)]"
+                                    >
+                                      {lang.name}
+                                    </span>
+                                    {lang.starterBadge ? (
+                                      <span className="rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                                        {lang.starterBadge}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                                    {lang.level}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                                  {lang.role}
+                                </p>
+                              </button>
+
+                              {/* Inline Inspector right below the tapped language on mobile */}
+                              {isLangSelected ? (
+                                <div className="mt-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5">
+                                  <div className="mb-3 flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                                    <span className="text-xs font-bold text-[var(--text-primary)]">
+                                      تفاصيل اللغة
+                                    </span>
+                                    <LevelBars
+                                      score={lang.levelScore}
+                                      label={lang.level}
+                                    />
+                                  </div>
+                                  <LanguageDetailsBody lang={lang} />
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* DESKTOP: Full 5-Column Visual Tree */}
+          <div className="hidden lg:grid lg:grid-cols-5 lg:gap-3">
             {TRACKS.map((track) => {
               const Icon = track.icon;
               const isTrackActive = selectedGoal === track.id;
 
               return (
                 <div key={track.id} className="flex flex-col">
-                  {/* Connector drop from horizontal bar (Desktop) */}
+                  {/* Connector drop from horizontal bar */}
                   <div
-                    className="mx-auto hidden h-5 w-px bg-[var(--border-strong)] lg:block"
+                    className="mx-auto h-5 w-px bg-[var(--border-strong)]"
                     aria-hidden="true"
                   />
 
-                  {/* Track Column Card */}
                   <div
                     className={`flex h-full flex-col rounded-xl border p-3.5 transition-colors duration-150 ${
                       isTrackActive
@@ -543,7 +756,6 @@ export function LanguagesMindMap() {
                         : "border-[var(--border)] bg-[var(--bg)]/70"
                     }`}
                   >
-                    {/* Track Header */}
                     <button
                       type="button"
                       onClick={() => handleSelectGoal(track.id)}
@@ -559,7 +771,7 @@ export function LanguagesMindMap() {
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="text-xs font-bold leading-snug text-[var(--text-primary)] sm:text-sm">
+                        <h3 className="text-sm font-bold leading-snug text-[var(--text-primary)]">
                           {track.title}
                         </h3>
                         <p className="mt-0.5 text-[11px] leading-5 text-[var(--text-muted)]">
@@ -568,7 +780,6 @@ export function LanguagesMindMap() {
                       </div>
                     </button>
 
-                    {/* Branch Connector + Language Nodes */}
                     <div className="relative space-y-2 border-s-2 border-[var(--border-strong)] ps-3">
                       {track.languages.map((lang) => {
                         const isLangSelected = selectedLangId === lang.id;
@@ -583,7 +794,6 @@ export function LanguagesMindMap() {
                                 : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                             }`}
                           >
-                            {/* Horizontal branch tick */}
                             <span
                               className="absolute -start-3 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-[var(--border-strong)]"
                               aria-hidden="true"
@@ -629,20 +839,32 @@ export function LanguagesMindMap() {
           {/* Universal Foundation Footer Bar */}
           <div className="mt-4 flex flex-col items-center">
             <div className="h-4 w-px bg-[var(--border-strong)]" aria-hidden="true" />
-            <div className="flex w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg)] px-4 py-3 text-center text-xs text-[var(--text-secondary)]">
-              <span className="font-semibold text-[var(--text-primary)]">
+            <div className="flex w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-3 text-center text-xs text-[var(--text-secondary)]">
+              <span className="w-full font-semibold text-[var(--text-primary)] sm:w-auto">
                 مهارات مشتركة لكل المسارات الخمسة:
               </span>
-              <span dir="ltr" className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span
+                dir="ltr"
+                className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
+              >
                 Git &amp; GitHub
               </span>
-              <span dir="ltr" className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span
+                dir="ltr"
+                className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
+              >
                 SQL
               </span>
-              <span dir="ltr" className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span
+                dir="ltr"
+                className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
+              >
                 APIs / JSON
               </span>
-              <span dir="ltr" className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span
+                dir="ltr"
+                className="rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
+              >
                 Terminal
               </span>
             </div>
@@ -650,16 +872,17 @@ export function LanguagesMindMap() {
         </div>
       </section>
 
-      {/* 3. Selected Language Deep-Dive Inspector */}
+      {/* 3. Desktop Selected Language Deep-Dive Inspector (inline on mobile) */}
       <section
+        ref={inspectorRef}
         aria-label="تفاصيل اللغة المختارة"
-        className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6"
+        className="hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 lg:block"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div className="flex flex-wrap items-center gap-3">
             <span
               dir="ltr"
-              className="rounded-lg bg-[var(--brand)] px-3 py-1 font-mono text-sm font-bold text-[var(--brand-ink)] sm:text-base"
+              className="rounded-lg bg-[var(--brand)] px-3 py-1 font-mono text-base font-bold text-[var(--brand-ink)]"
             >
               {selectedLang.name}
             </span>
@@ -672,91 +895,69 @@ export function LanguagesMindMap() {
               </p>
             </div>
           </div>
-          <LevelBars score={selectedLang.levelScore} label={`المستوى: ${selectedLang.level}`} />
+          <LevelBars
+            score={selectedLang.levelScore}
+            label={`المستوى: ${selectedLang.level}`}
+          />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-4">
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold text-[var(--accent)]">
-                لماذا وُجدت هذه اللغة أصلاً؟
-              </h3>
-              <p className="text-sm leading-7 text-[var(--text-secondary)]">
-                {selectedLang.whyExists}
-              </p>
-            </div>
-
-            <div>
-              <h3 className="mb-1.5 text-xs font-bold text-[var(--accent)]">
-                أين تُستخدم في الواقع؟
-              </h3>
-              <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
-                {selectedLang.realWorld.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <CheckCircle2
-                      className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--success)]"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-xs font-bold text-[var(--accent)]">
-                أهم الأطر والأدوات حولها
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedLang.ecosystem.map((item) => (
-                  <span
-                    key={item}
-                    dir="ltr"
-                    className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)]"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p className="mb-1 text-xs font-bold text-[var(--success)]">
-                متى تختارها؟
-              </p>
-              <p className="text-sm leading-7 text-[var(--text-secondary)]">
-                {selectedLang.chooseWhen}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p className="mb-1 text-xs font-bold text-[var(--warning)]">
-                متى تتجاوزها؟
-              </p>
-              <p className="text-sm leading-7 text-[var(--text-secondary)]">
-                {selectedLang.skipWhen}
-              </p>
-            </div>
-          </div>
-        </div>
+        <LanguageDetailsBody lang={selectedLang} />
       </section>
 
-      {/* 4. Quick Comparison Table (Collapsible on small screens or always visible) */}
+      {/* 4. Quick Comparison (Mobile Cards + Desktop Table — Zero Horizontal Scroll) */}
       <details
         open
         className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)]/50"
       >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-[var(--text-primary)] sm:text-base">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-bold text-[var(--text-primary)] sm:px-5 sm:py-4 sm:text-base">
           <span>ملخص المقارنة السريع لكل اللغات (للحفظ والمراجعة)</span>
           <ChevronDown
-            className="h-4 w-4 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
+            className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
-        <div className="overflow-x-auto border-t border-[var(--border)]">
-          <table className="w-full min-w-[600px] border-collapse text-right text-xs sm:text-sm">
+
+        {/* Mobile Stacked Cards */}
+        <div className="divide-y divide-[var(--border)] border-t border-[var(--border)] md:hidden">
+          {ALL_LANGUAGES.map((lang) => {
+            const track = TRACKS.find((t) => t.id === lang.track);
+            return (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => handleSelectLanguage(lang)}
+                className={`block w-full px-4 py-3 text-right transition-colors ${
+                  selectedLangId === lang.id ? "bg-[var(--accent-soft)]/50" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    dir="ltr"
+                    className="font-mono text-sm font-bold text-[var(--text-primary)]"
+                  >
+                    {lang.name}
+                  </span>
+                  <span className="rounded bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                    {lang.level}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {track?.title}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-right font-mono text-[11px] text-[var(--text-muted)]"
+                >
+                  {lang.ecosystem.slice(0, 3).join(" · ")}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto border-t border-[var(--border)] md:block">
+          <table className="w-full border-collapse text-right text-sm">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]">
                 <th className="px-4 py-3 font-semibold">اللغة</th>
@@ -771,7 +972,7 @@ export function LanguagesMindMap() {
                 return (
                   <tr
                     key={lang.id}
-                    onClick={() => handleSelectLanguage(lang)}
+                    onClick={() => handleSelectLanguage(lang, true)}
                     className={`cursor-pointer transition-colors duration-100 hover:bg-[var(--surface-hover)]/60 ${
                       selectedLangId === lang.id ? "bg-[var(--accent-soft)]/50" : ""
                     }`}
