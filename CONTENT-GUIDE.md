@@ -57,7 +57,7 @@ quickLinks:
 
 ## 4. المكونات الجاهزة داخل ملفات MDX
 
-- `<CopyBox label="العنوان" code="الأمر" note="ملاحظة اختيارية" />`
+- `<CopyBox label="العنوان" code="الأمر" note="ملاحظة اختيارية" />` *(وللبرومبتات العربية متعددة الأسطر: `<CopyBox dir="rtl" label="العنوان">` ثم كتلة كود `text` داخلها)*
 - `<Callout type="info | tip | warning" title="العنوان">النص</Callout>`
-- `<StepList><Step number={1} title="العنوان">التفاصيل</Step></StepList>`
+- `<StepList><Step number="1" title="العنوان">التفاصيل</Step></StepList>`
 - `<ResourceLink title="الاسم" description="الوصف" href="https://..." />`

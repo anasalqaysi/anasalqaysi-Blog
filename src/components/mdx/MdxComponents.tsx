@@ -86,9 +86,10 @@ export function Callout({ type = "info", title, children }: CalloutProps) {
 
 interface CopyBoxProps {
   label?: string;
-  code: string;
+  code?: string;
   note?: string;
   dir?: "ltr" | "rtl";
+  children?: ReactNode;
 }
 
 export function CopyBox({
@@ -96,8 +97,10 @@ export function CopyBox({
   code,
   note,
   dir = "ltr",
+  children,
 }: CopyBoxProps) {
   const isRtl = dir === "rtl";
+  const resolvedText = (code ?? extractText(children)).trim();
 
   return (
     <div className="my-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
@@ -106,7 +109,7 @@ export function CopyBox({
           <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
           <span>{label}</span>
         </div>
-        <CopyButton text={code} />
+        <CopyButton text={resolvedText} />
       </div>
       <div
         dir={dir}
@@ -123,7 +126,7 @@ export function CopyBox({
               : "whitespace-pre"
           }`}
         >
-          {code}
+          {resolvedText}
         </pre>
       </div>
       {note ? (
@@ -140,7 +143,7 @@ export function StepList({ children }: { children: ReactNode }) {
 }
 
 interface StepProps {
-  number: number;
+  number: string | number;
   title: string;
   children: ReactNode;
 }
