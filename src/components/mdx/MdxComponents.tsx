@@ -88,9 +88,17 @@ interface CopyBoxProps {
   label?: string;
   code: string;
   note?: string;
+  dir?: "ltr" | "rtl";
 }
 
-export function CopyBox({ label = "أمر جاهز للنسخ", code, note }: CopyBoxProps) {
+export function CopyBox({
+  label = "أمر جاهز للنسخ",
+  code,
+  note,
+  dir = "ltr",
+}: CopyBoxProps) {
+  const isRtl = dir === "rtl";
+
   return (
     <div className="my-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5">
@@ -101,10 +109,22 @@ export function CopyBox({ label = "أمر جاهز للنسخ", code, note }: Co
         <CopyButton text={code} />
       </div>
       <div
-        dir="ltr"
-        className="overflow-x-auto bg-[var(--code-bg)] px-4 py-3.5 text-left font-mono text-sm leading-6 text-[#e4ecf7]"
+        dir={dir}
+        className={`overflow-x-auto bg-[var(--code-bg)] px-4 py-4 text-sm text-[#e4ecf7] ${
+          isRtl
+            ? "text-right leading-8"
+            : "text-left font-mono leading-6"
+        }`}
       >
-        <pre className="m-0 whitespace-pre">{code}</pre>
+        <pre
+          className={`m-0 ${
+            isRtl
+              ? "whitespace-pre-wrap break-words font-sans"
+              : "whitespace-pre"
+          }`}
+        >
+          {code}
+        </pre>
       </div>
       {note ? (
         <div className="border-t border-[var(--border)] px-4 py-2 text-xs text-[var(--text-muted)]">
