@@ -5,7 +5,6 @@ import {
   AnasPortfolioIcon,
   InstagramIcon,
   TikTokIcon,
-  XIcon,
 } from "./SocialIcons";
 
 export function Footer() {
@@ -73,16 +72,6 @@ export function Footer() {
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-sm transition-all duration-300 hover:border-transparent hover:bg-black hover:text-white"
             >
               <TikTokIcon className="h-3.5 w-3.5" />
-            </a>
-            <a
-              href={siteConfig.social.xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="منصة X (قريباً)"
-              title="منصة X (قريباً)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-sm transition-all duration-300 hover:border-transparent hover:bg-black hover:text-white"
-            >
-              <XIcon className="h-3.5 w-3.5" />
             </a>
             <a
               href={siteConfig.social.portfolioUrl}

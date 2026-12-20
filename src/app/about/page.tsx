@@ -5,7 +5,6 @@ import {
   AnasPortfolioIcon,
   InstagramIcon,
   TikTokIcon,
-  XIcon,
 } from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
@@ -73,15 +72,6 @@ export default function AboutPage() {
             >
               <TikTokIcon className="h-3.5 w-3.5" />
               <span>تيك توك</span>
-            </a>
-            <a
-              href={siteConfig.social.xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-300 hover:border-transparent hover:bg-black hover:text-white"
-            >
-              <XIcon className="h-3.5 w-3.5" />
-              <span>قريباً</span>
             </a>
             <a
               href={siteConfig.social.portfolioUrl}

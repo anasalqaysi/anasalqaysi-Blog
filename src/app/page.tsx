@@ -1,13 +1,11 @@
 import Link from "next/link";
 import {
   ArrowLeft,
-  BookOpen,
   Clock,
   FileCode2,
   ListChecks,
   Network,
   Sparkles,
-  Zap,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import {
@@ -52,23 +50,6 @@ export default async function HomePage() {
             <p className="mt-4 text-base leading-8 text-[var(--text-secondary)] sm:text-lg">
               {siteConfig.description}
             </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-5 py-2.5 text-sm font-medium text-[var(--brand-ink)] transition-colors duration-150 hover:bg-[var(--brand-hover)]"
-              >
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                <span>تصفح المقالات</span>
-              </Link>
-              <Link
-                href="/go"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--surface-hover)]"
-              >
-                <Zap className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                <span>شروحات سريعة</span>
-              </Link>
-            </div>
           </div>
         </div>
       </section>
