@@ -16,6 +16,9 @@ import {
   getAllGuides,
   type GuideType,
 } from "@/lib/content";
+import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
+
+export const revalidate = 15;
 
 const GUIDE_TYPE_META: Record<
   GuideType,
@@ -27,9 +30,14 @@ const GUIDE_TYPE_META: Record<
   guide: { label: "خطوات سريعة", icon: ListChecks },
 };
 
-export default function HomePage() {
-  const articles = getAllArticles().slice(0, 5);
-  const guides = getAllGuides().slice(0, 4);
+export default async function HomePage() {
+  const hidden = await getHiddenContentKeys();
+  const articles = getAllArticles()
+    .filter((a) => !hidden.has(visibilityKey("blog", a.slug)))
+    .slice(0, 5);
+  const guides = getAllGuides()
+    .filter((g) => !hidden.has(visibilityKey("go", g.slug)))
+    .slice(0, 4);
 
   return (
     <div>
@@ -92,7 +100,7 @@ export default function HomePage() {
 
           {articles.length === 0 ? (
             <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-muted)]">
-              لا توجد مقالات منشورة بعد.
+              قريباً سيتم نشر أول المقالات التقنية هنا.
             </p>
           ) : (
             <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]/50">
@@ -162,7 +170,7 @@ export default function HomePage() {
 
           {guides.length === 0 ? (
             <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-muted)]">
-              لا توجد شروحات سريعة بعد.
+              قريباً سيتم إضافة الشروحات السريعة والأكواد هنا.
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

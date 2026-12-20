@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { getAllGuides } from "@/lib/content";
+import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { GuideBrowser } from "@/components/GuideBrowser";
+
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "شروحات سريعة",
@@ -8,8 +11,11 @@ export const metadata: Metadata = {
     "شروحات عملية مختصرة، أكواد وأوامر قابلة للنسخ، برومبتات جاهزة، وخرائط ذهنية تفاعلية.",
 };
 
-export default function GuidesPage() {
-  const guides = getAllGuides();
+export default async function GuidesPage() {
+  const hidden = await getHiddenContentKeys();
+  const guides = getAllGuides().filter(
+    (g) => !hidden.has(visibilityKey("go", g.slug))
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">

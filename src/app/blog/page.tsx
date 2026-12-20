@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/content";
+import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { BlogBrowser } from "@/components/BlogBrowser";
+
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "المقالات",
   description: "جميع المقالات التقنية والشروحات المعمّقة.",
 };
 
-export default function BlogPage() {
-  const articles = getAllArticles();
+export default async function BlogPage() {
+  const hidden = await getHiddenContentKeys();
+  const articles = getAllArticles().filter(
+    (a) => !hidden.has(visibilityKey("blog", a.slug))
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">

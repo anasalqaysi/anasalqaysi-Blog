@@ -7,8 +7,11 @@ import {
   getAllArticles,
   getArticleBySlug,
 } from "@/lib/content";
+import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
 import { siteConfig } from "@/config/site";
+
+export const revalidate = 15;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -38,6 +41,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
+  const hidden = await getHiddenContentKeys();
+  if (hidden.has(visibilityKey("blog", slug))) {
+    notFound();
+  }
+
   const article = getArticleBySlug(slug);
 
   if (!article) {
@@ -45,7 +53,9 @@ export default async function ArticlePage({ params }: PageProps) {
   }
 
   const otherArticles = getAllArticles()
-    .filter((a) => a.slug !== article.slug)
+    .filter(
+      (a) => a.slug !== article.slug && !hidden.has(visibilityKey("blog", a.slug))
+    )
     .slice(0, 3);
 
   return (

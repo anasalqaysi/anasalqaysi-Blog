@@ -19,8 +19,11 @@ import {
   getGuideBySlug,
   type GuideType,
 } from "@/lib/content";
+import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
 import { siteConfig } from "@/config/site";
+
+export const revalidate = 15;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -57,15 +60,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function QuickGuidePage({ params }: PageProps) {
   const { slug } = await params;
+  const hidden = await getHiddenContentKeys();
+  if (hidden.has(visibilityKey("go", slug))) {
+    notFound();
+  }
+
   const guide = getGuideBySlug(slug);
 
   if (!guide) {
     notFound();
   }
 
-  const relatedArticle = guide.relatedArticle
-    ? getArticleBySlug(guide.relatedArticle)
-    : null;
+  const relatedArticle =
+    guide.relatedArticle &&
+    !hidden.has(visibilityKey("blog", guide.relatedArticle))
+      ? getArticleBySlug(guide.relatedArticle)
+      : null;
 
   const typeInfo = TYPE_LABELS[guide.type] ?? TYPE_LABELS.guide;
   const TypeIcon = typeInfo.icon;
