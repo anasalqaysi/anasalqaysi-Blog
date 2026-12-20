@@ -33,7 +33,6 @@ const BLOCKERS = [
 ];
 
 const PRICE_OPTIONS = [
-  "أقل من 50 ريال",
   "50 – 99 ريال",
   "100 – 199 ريال",
   "سعر آخر (اقترح بنفسك)",
@@ -356,7 +355,7 @@ export function CourseSurveyForm() {
         <legend className="text-sm font-semibold text-[var(--text-primary)]">
           4. ما السعر المقترح والمناسب لك للدورة؟
         </legend>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {PRICE_OPTIONS.map((price) => {
             const active = suggestedPrice === price;
             return (
