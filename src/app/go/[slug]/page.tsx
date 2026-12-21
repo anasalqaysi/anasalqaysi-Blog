@@ -21,6 +21,7 @@ import {
 } from "@/lib/content";
 import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
+import { CoursePromoToast } from "@/components/CoursePromoToast";
 import { siteConfig } from "@/config/site";
 
 export const revalidate = 15;
@@ -210,6 +211,9 @@ export default async function QuickGuidePage({ params }: PageProps) {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
+
+      {/* Floating Course Early-Bird Notification */}
+      <CoursePromoToast />
     </div>
   );
 }
