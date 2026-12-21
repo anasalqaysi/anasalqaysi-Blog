@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   FileCode2,
+  Heart,
   ListChecks,
   Network,
   Search,
@@ -14,6 +15,7 @@ import type { GuideMeta, GuideType } from "@/lib/content";
 
 interface GuideBrowserProps {
   guides: GuideMeta[];
+  likeCounts?: Record<string, number>;
 }
 
 const TYPE_META: Record<
@@ -34,7 +36,10 @@ const FILTER_OPTIONS: Array<{ value: "all" | GuideType; label: string }> = [
   { value: "guide", label: "خطوات سريعة" },
 ];
 
-export function GuideBrowser({ guides }: GuideBrowserProps) {
+export function GuideBrowser({
+  guides,
+  likeCounts = {},
+}: GuideBrowserProps) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<"all" | GuideType>("all");
 
@@ -150,9 +155,15 @@ export function GuideBrowser({ guides }: GuideBrowserProps) {
 
                 <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                   <span>{guide.category}</span>
-                  <time dateTime={guide.date}>
-                    {guide.shortFormattedDate}
-                  </time>
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Heart className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
+                      {likeCounts[`go:${guide.slug}`] ?? 0}
+                    </span>
+                    <time dateTime={guide.date}>
+                      {guide.shortFormattedDate}
+                    </time>
+                  </div>
                 </div>
               </Link>
             );

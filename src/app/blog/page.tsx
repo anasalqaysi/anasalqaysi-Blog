@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/content";
-import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
+import {
+  getAllLikeCounts,
+  getHiddenContentKeys,
+  visibilityKey,
+} from "@/lib/visibility";
 import { BlogBrowser } from "@/components/BlogBrowser";
 
 export const revalidate = 15;
@@ -11,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  const hidden = await getHiddenContentKeys();
+  const [hidden, likeCounts] = await Promise.all([
+    getHiddenContentKeys(),
+    getAllLikeCounts(),
+  ]);
   const articles = getAllArticles().filter(
     (a) => !hidden.has(visibilityKey("blog", a.slug))
   );
@@ -27,7 +34,7 @@ export default async function BlogPage() {
         </p>
       </header>
 
-      <BlogBrowser articles={articles} />
+      <BlogBrowser articles={articles} likeCounts={likeCounts} />
     </div>
   );
 }

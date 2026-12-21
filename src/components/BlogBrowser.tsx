@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Clock, Search } from "lucide-react";
+import { ArrowLeft, Clock, Heart, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ArticleMeta } from "@/lib/content";
 
 interface BlogBrowserProps {
   articles: ArticleMeta[];
+  likeCounts?: Record<string, number>;
 }
 
-export function BlogBrowser({ articles }: BlogBrowserProps) {
+export function BlogBrowser({
+  articles,
+  likeCounts = {},
+}: BlogBrowserProps) {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
 
@@ -107,6 +111,11 @@ export function BlogBrowser({ articles }: BlogBrowserProps) {
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3 w-3" aria-hidden="true" />
                       {article.readingTime} د قراءة
+                    </span>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Heart className="h-3 w-3 text-rose-400" aria-hidden="true" />
+                      {likeCounts[`blog:${article.slug}`] ?? 0}
                     </span>
                   </div>
 

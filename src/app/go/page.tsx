@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getAllGuides } from "@/lib/content";
-import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
+import {
+  getAllLikeCounts,
+  getHiddenContentKeys,
+  visibilityKey,
+} from "@/lib/visibility";
 import { GuideBrowser } from "@/components/GuideBrowser";
 
 export const revalidate = 15;
@@ -12,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function GuidesPage() {
-  const hidden = await getHiddenContentKeys();
+  const [hidden, likeCounts] = await Promise.all([
+    getHiddenContentKeys(),
+    getAllLikeCounts(),
+  ]);
   const guides = getAllGuides().filter(
     (g) => !hidden.has(visibilityKey("go", g.slug))
   );
@@ -28,7 +35,7 @@ export default async function GuidesPage() {
         </p>
       </header>
 
-      <GuideBrowser guides={guides} />
+      <GuideBrowser guides={guides} likeCounts={likeCounts} />
     </div>
   );
 }

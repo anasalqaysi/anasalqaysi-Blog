@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Clock,
   FileCode2,
+  Heart,
   ListChecks,
   Network,
   Sparkles,
@@ -14,7 +15,11 @@ import {
   getAllGuides,
   type GuideType,
 } from "@/lib/content";
-import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
+import {
+  getAllLikeCounts,
+  getHiddenContentKeys,
+  visibilityKey,
+} from "@/lib/visibility";
 
 export const revalidate = 15;
 
@@ -29,7 +34,10 @@ const GUIDE_TYPE_META: Record<
 };
 
 export default async function HomePage() {
-  const hidden = await getHiddenContentKeys();
+  const [hidden, likeCounts] = await Promise.all([
+    getHiddenContentKeys(),
+    getAllLikeCounts(),
+  ]);
   const articles = getAllArticles()
     .filter((a) => !hidden.has(visibilityKey("blog", a.slug)))
     .slice(0, 5);
@@ -104,6 +112,11 @@ export default async function HomePage() {
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           {article.readingTime} د قراءة
+                        </span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <Heart className="h-3 w-3 text-rose-400" aria-hidden="true" />
+                          {likeCounts[visibilityKey("blog", article.slug)] ?? 0}
                         </span>
                       </div>
 
@@ -187,9 +200,15 @@ export default async function HomePage() {
 
                     <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                       <span>{guide.category}</span>
-                      <time dateTime={guide.date}>
-                        {formatArabicDate(guide.date)}
-                      </time>
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <Heart className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
+                          {likeCounts[visibilityKey("go", guide.slug)] ?? 0}
+                        </span>
+                        <time dateTime={guide.date}>
+                          {formatArabicDate(guide.date)}
+                        </time>
+                      </div>
                     </div>
                   </Link>
                 );
