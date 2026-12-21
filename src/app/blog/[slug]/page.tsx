@@ -9,6 +9,7 @@ import {
 } from "@/lib/content";
 import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
+import { LikeButton } from "@/components/LikeButton";
 import { siteConfig } from "@/config/site";
 
 export const revalidate = 15;
@@ -111,6 +112,11 @@ export default async function ArticlePage({ params }: PageProps) {
           </header>
 
           <MdxContent source={article.content} />
+
+          <LikeButton
+            contentKey={`blog:${article.slug}`}
+            label="هل أفادك هذا المقال؟"
+          />
 
           {/* More Articles */}
           {otherArticles.length > 0 ? (

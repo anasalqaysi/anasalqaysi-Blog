@@ -1,4 +1,4 @@
-function resolveDashboardBaseUrl(): string | null {
+export function resolveDashboardBaseUrl(): string | null {
   const explicit = process.env.DASHBOARD_BASE_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
 

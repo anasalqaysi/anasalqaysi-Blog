@@ -22,6 +22,7 @@ import {
 import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
 import { CoursePromoToast } from "@/components/CoursePromoToast";
+import { LikeButton } from "@/components/LikeButton";
 import { siteConfig } from "@/config/site";
 
 export const revalidate = 15;
@@ -172,6 +173,11 @@ export default async function QuickGuidePage({ params }: PageProps) {
       <article>
         <MdxContent source={guide.content} />
       </article>
+
+      <LikeButton
+        contentKey={`go:${guide.slug}`}
+        label="هل أفادك هذا الشرح؟"
+      />
 
       {/* Deep-dive Bridge to Full Blog Article */}
       {relatedArticle ? (
