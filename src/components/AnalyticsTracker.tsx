@@ -33,12 +33,42 @@ function detectSource(): string {
   }
 }
 
+const IGNORE_KEY = "aq_ignore_analytics";
+
 export function AnalyticsTracker() {
   const pathname = usePathname();
   const lastTrackedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname || lastTrackedRef.current === pathname) return;
+    if (!pathname) return;
+
+    // Allow owner to exclude/re-enable their own devices via ?ignore_analytics=1 or =0
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ignoreParam = params.get("ignore_analytics");
+      if (ignoreParam === "1" || ignoreParam === "true") {
+        window.localStorage.setItem(IGNORE_KEY, "1");
+        params.delete("ignore_analytics");
+        const cleanUrl = `${pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+        window.history.replaceState({}, "", cleanUrl);
+        return;
+      }
+      if (ignoreParam === "0" || ignoreParam === "false") {
+        window.localStorage.removeItem(IGNORE_KEY);
+        params.delete("ignore_analytics");
+        const cleanUrl = `${pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+
+      // Skip tracking on local dev or opted-out owner devices
+      const host = window.location.hostname;
+      if (host === "localhost" || host === "127.0.0.1") return;
+      if (window.localStorage.getItem(IGNORE_KEY) === "1") return;
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (lastTrackedRef.current === pathname) return;
     lastTrackedRef.current = pathname;
 
     const today = new Date().toISOString().slice(0, 10);
