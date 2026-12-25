@@ -42,15 +42,12 @@ export default function AboutPage() {
           <div className="mt-6 space-y-4 text-sm leading-8 text-[var(--text-secondary)] sm:text-base">
             <p>{siteConfig.author.bio}</p>
             <p>
-              تجمع هذه المساحة بين نوعين من المحتوى: <strong>مقالات تقنية معمّقة</strong> في قسم{" "}
-              <Link href="/blog" className="text-[var(--accent)] underline underline-offset-4">
-                المقالات
-              </Link>
-              ، و<strong>شروحات سريعة ومباشرة</strong> في قسم{" "}
+              تركّز هذه المساحة حالياً على{" "}
+              <strong>الشروحات السريعة والمباشرة</strong> في قسم{" "}
               <Link href="/go" className="text-[var(--accent)] underline underline-offset-4">
                 الشروحات السريعة
               </Link>{" "}
-              تضم أكواداً وأوامر جاهزة للنسخ، برومبتات عملية، وخرائط ذهنية مبسّطة.
+              وتضم أكواداً وأوامر جاهزة للنسخ، برومبتات عملية، وخرائط ذهنية مبسّطة.
             </p>
           </div>
 

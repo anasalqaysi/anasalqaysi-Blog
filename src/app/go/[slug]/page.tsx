@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpLeft,
-  BookOpen,
   FileCode2,
   ListChecks,
   Network,
@@ -15,13 +14,11 @@ import {
 import {
   formatArabicDate,
   getAllGuides,
-  getArticleBySlug,
   getGuideBySlug,
   type GuideType,
 } from "@/lib/content";
 import { getHiddenContentKeys, visibilityKey } from "@/lib/visibility";
 import { MdxContent } from "@/components/mdx/MdxContent";
-import { CoursePromoToast } from "@/components/CoursePromoToast";
 import { LikeButton } from "@/components/LikeButton";
 import { siteConfig } from "@/config/site";
 
@@ -72,12 +69,6 @@ export default async function QuickGuidePage({ params }: PageProps) {
   if (!guide) {
     notFound();
   }
-
-  const relatedArticle =
-    guide.relatedArticle &&
-    !hidden.has(visibilityKey("blog", guide.relatedArticle))
-      ? getArticleBySlug(guide.relatedArticle)
-      : null;
 
   const typeInfo = TYPE_LABELS[guide.type] ?? TYPE_LABELS.guide;
   const TypeIcon = typeInfo.icon;
@@ -179,47 +170,17 @@ export default async function QuickGuidePage({ params }: PageProps) {
         label="هل أفادك هذا الشرح؟"
       />
 
-      {/* Deep-dive Bridge to Full Blog Article */}
-      {relatedArticle ? (
-        <section className="mt-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-5">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>تريد تفاصيل أعمق؟</span>
-          </div>
-          <Link
-            href={`/blog/${relatedArticle.slug}`}
-            className="group flex items-center justify-between gap-4"
-          >
-            <div>
-              <h2 className="text-base font-bold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)]">
-                {relatedArticle.title}
-              </h2>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {relatedArticle.description}
-              </p>
-            </div>
-            <ArrowLeft
-              className="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-[var(--accent)]"
-              aria-hidden="true"
-            />
-          </Link>
-        </section>
-      ) : null}
-
-      {/* Footer link back to blog */}
+      {/* Footer link back to guides */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)]">
-        <span>تصفح المزيد من المقالات والشروحات التقنية في المدونة.</span>
+        <span>تصفح المزيد من الشروحات السريعة والأدوات العملية.</span>
         <Link
-          href="/blog"
+          href="/go"
           className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
         >
-          <span>زيارة المقالات</span>
+          <span>تصفح كل الشروحات السريعة</span>
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
-
-      {/* Floating Course Early-Bird Notification */}
-      <CoursePromoToast />
     </div>
   );
 }

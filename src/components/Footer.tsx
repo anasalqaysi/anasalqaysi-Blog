@@ -28,12 +28,6 @@ export function Footer() {
         <div className="flex flex-wrap items-center gap-5">
           <nav className="flex items-center gap-5 text-xs text-[var(--text-secondary)]" aria-label="روابط الفوتر">
             <Link
-              href="/blog"
-              className="transition-colors duration-150 hover:text-[var(--text-primary)]"
-            >
-              المقالات
-            </Link>
-            <Link
               href="/go"
               className="transition-colors duration-150 hover:text-[var(--text-primary)]"
             >

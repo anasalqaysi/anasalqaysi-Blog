@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowLeft,
-  Clock,
   FileCode2,
   Heart,
   ListChecks,
@@ -11,7 +10,6 @@ import {
 import { siteConfig } from "@/config/site";
 import {
   formatArabicDate,
-  getAllArticles,
   getAllGuides,
   type GuideType,
 } from "@/lib/content";
@@ -38,12 +36,9 @@ export default async function HomePage() {
     getHiddenContentKeys(),
     getAllLikeCounts(),
   ]);
-  const articles = getAllArticles()
-    .filter((a) => !hidden.has(visibilityKey("blog", a.slug)))
-    .slice(0, 5);
   const guides = getAllGuides()
     .filter((g) => !hidden.has(visibilityKey("go", g.slug)))
-    .slice(0, 4);
+    .slice(0, 8);
 
   return (
     <div>
@@ -52,7 +47,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="max-w-2xl">
             <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              محتوى تقني واضح، من المقال المعمّق إلى الشرح السريع.
+              شروحات تقنية واضحة، جاهزة للنسخ والتطبيق فوراً.
             </h1>
 
             <p className="mt-4 text-base leading-8 text-[var(--text-secondary)] sm:text-lg">
@@ -64,81 +59,6 @@ export default async function HomePage() {
 
       {/* Main Content Sections */}
       <div className="mx-auto max-w-5xl space-y-16 px-4 pt-14 sm:px-6">
-        {/* Latest Technical Articles */}
-        <section aria-labelledby="latest-articles-heading">
-          <div className="mb-6 flex items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
-            <div>
-              <h2
-                id="latest-articles-heading"
-                className="text-xl font-bold text-[var(--text-primary)]"
-              >
-                أحدث المقالات
-              </h2>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                مقالات تقنية مكتوبة بعناية للقراءة والرجوع إليها لاحقاً.
-              </p>
-            </div>
-            <Link
-              href="/blog"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[var(--accent)] transition-opacity duration-150 hover:opacity-80"
-            >
-              <span>كل المقالات</span>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          {articles.length === 0 ? (
-            <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-muted)]">
-              قريباً سيتم نشر أول المقالات التقنية هنا.
-            </p>
-          ) : (
-            <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]/50">
-              {articles.map((article) => (
-                <article key={article.slug} className="group">
-                  <Link
-                    href={`/blog/${article.slug}`}
-                    className="flex flex-col gap-2 p-5 transition-colors duration-150 hover:bg-[var(--surface-hover)]/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
-                          {article.category}
-                        </span>
-                        <span>•</span>
-                        <time dateTime={article.date}>
-                          {formatArabicDate(article.date)}
-                        </time>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          {article.readingTime} د قراءة
-                        </span>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-1 font-mono">
-                          <Heart className="h-3 w-3 text-rose-400" aria-hidden="true" />
-                          {likeCounts[visibilityKey("blog", article.slug)] ?? 0}
-                        </span>
-                      </div>
-
-                      <h3 className="text-base font-semibold text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent)] sm:text-lg">
-                        {article.title}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
-                        {article.description}
-                      </p>
-                    </div>
-
-                    <ArrowLeft
-                      className="hidden h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-[var(--accent)] sm:block"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
         {/* Quick Guides (/go) */}
         <section aria-labelledby="quick-guides-heading">
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
